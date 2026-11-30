@@ -8,8 +8,11 @@ class Payment extends Model
 {
     protected $fillable = ['order_id', 'received_by', 'amount', 'method', 'paid_at'];
 
-protected $casts = ['paid_at' => 'datetime'];
+    protected $casts = [
+        'amount' => 'integer',
+        'paid_at' => 'datetime',
+    ];
 
-public function order() { return $this->belongsTo(Order::class); }
-public function receiver() { return $this->belongsTo(User::class, 'received_by'); }
+    public function order() { return $this->belongsTo(Order::class); }
+    public function receiver() { return $this->belongsTo(User::class, 'received_by'); }
 }

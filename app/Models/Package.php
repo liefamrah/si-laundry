@@ -8,7 +8,11 @@ class Package extends Model
 {
     protected $fillable = ['name', 'description', 'pricing_type', 'price', 'duration_hours', 'is_active'];
 
-    protected $casts = ['is_active' => 'boolean'];
+    protected $casts = [
+        'price' => 'integer',
+        'duration_hours' => 'integer',
+        'is_active' => 'boolean',
+    ];
 
     public function orders() { return $this->hasMany(Order::class); }
 }

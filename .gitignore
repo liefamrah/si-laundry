@@ -2,11 +2,16 @@
 .DS_Store
 .env
 .env.backup
+.env.local
 .env.production
+.env.testing
 .phpactor.json
 .phpunit.result.cache
+/.claude
+/.code-review-graph
 /.codex
 /.cursor/
+/.gemini
 /.idea
 /.nova
 /.phpunit.cache
@@ -22,6 +27,7 @@
 /storage/pail
 /vendor
 _ide_helper.php
+desktop.ini
 Homestead.json
 Homestead.yaml
 Thumbs.db
