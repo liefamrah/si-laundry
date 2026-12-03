@@ -24,7 +24,7 @@ class PackageController extends Controller
 
     public function store(StorePackageRequest $request)
     {
-        $package = Package::create($request->validated());
+        $package = Package::create($request->validated())->refresh();
 
         return (new PackageResource($package))
             ->response()

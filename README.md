@@ -1,58 +1,66 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# SysLaundry — REST API Sistem Informasi Manajemen Laundry
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Backend REST API berbasis **Object-Oriented Programming (OOP)** menggunakan **Laravel 13** dan **Laravel Sanctum** untuk Tugas Akhir Mata Kuliah Pemrograman Berorientasi Objek (Kelompok 3).
 
-## About Laravel
+## Arsitektur & Konsep OOP
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| Lapisan | Lokasi / Kelas | Konsep OOP |
+| :--- | :--- | :--- |
+| **Form Request** | `app/Http/Requests/*` | *Inheritance* (`extends FormRequest`), validasi terpusat |
+| **Controller** | `app/Http/Controllers/Api/{Owner,Admin,Customer}/*` | *Inheritance* (`extends Controller`), *Dependency Injection* |
+| **Service** | `app/Services/OrderService.php` | *Abstraction* & *Encapsulation* logika bisnis & transaksi DB |
+| **Pricing** | `PriceCalculator` (`PerKgCalculator`, `PerItemCalculator`, `FlatCalculator`) | *Interface* & *Polymorphism* |
+| **Model** | `User`, `Package`, `Order`, `Payment`, `OrderStatusLog` | *Encapsulation* (`$fillable`, `$casts`, `nextStatus()`) & *Association* (relasi) |
+| **Resource** | `UserResource`, `PackageResource`, `OrderResource`, `PaymentResource` | Enkapsulasi format output JSON |
+| **Middleware** | `app/Http/Middleware/RoleMiddleware.php` | Pembatas hak akses berbasis peran (`owner`, `admin`, `customer`) |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Cara Menjalankan Proyek
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Salin `.env.example` ke `.env`, atur koneksi MySQL (`DB_DATABASE=laundry_db`), lalu buat database `laundry_db`.
+2. Jalankan instalasi dan migrasi:
+   ```powershell
+   composer install
+   php artisan key:generate
+   php artisan migrate --seed
+   php artisan serve
+   ```
+3. Jalankan pengujian otomatis (pastikan database `laundry_db_test` tersedia):
+   ```powershell
+   php artisan test
+   ```
 
-## Learning Laravel
+## Akun Uji Default (`DatabaseSeeder`)
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+| Peran | Email | Password |
+| :--- | :--- | :--- |
+| Pemilik (`owner`) | `owner@laundry.test` | `password` |
+| Admin (`admin`) | `admin@laundry.test` | `password` |
+| Pelanggan (`customer`) | `customer@laundry.test` | `password` |
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## Daftar Endpoint (`Base URL: http://localhost:8000/api`)
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
-```
-
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
-
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+| Method | Endpoint | Peran | Fungsi |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/register` | Publik | Daftar pelanggan baru |
+| `POST` | `/login` | Publik | Login dan dapatkan token *Bearer* |
+| `POST` | `/logout` | Semua | Hapus token aktif |
+| `GET` | `/me` | Semua | Data pengguna yang sedang login |
+| `GET` | `/packages` | Semua | Daftar paket aktif |
+| `GET` | `/owner/dashboard` | Pemilik | Ringkasan pendapatan (`payments`) & pesanan |
+| `GET, POST` | `/owner/packages` | Pemilik | Daftar dan tambah paket |
+| `GET, PUT, DELETE` | `/owner/packages/{id}` | Pemilik | Detail, ubah, hapus paket (ditolak `422` jika dipakai order) |
+| `GET, POST` | `/owner/staff` | Pemilik | Daftar dan tambah akun admin |
+| `PUT, DELETE` | `/owner/staff/{id}` | Pemilik | Ubah dan hapus akun admin |
+| `GET` | `/owner/orders` | Pemilik | Semua pesanan (filter `status`, `payment_status`, `from`, `to`, `search`) |
+| `GET` | `/owner/reports` | Pemilik | Laporan pendapatan per rentang tanggal (`from`, `to`) |
+| `GET` | `/admin/dashboard` | Admin | Antrian per status & daftar pesanan belum lunas |
+| `GET, POST` | `/admin/customers` | Admin | Daftar dan tambah pelanggan |
+| `GET, PUT` | `/admin/customers/{id}` | Admin | Detail dan ubah pelanggan |
+| `GET, POST` | `/admin/orders` | Admin | Daftar dan buat pesanan baru |
+| `GET` | `/admin/orders/{id}` | Admin | Detail pesanan beserta riwayat status & pembayaran |
+| `PATCH` | `/admin/orders/{id}/status` | Admin | Majukan status satu langkah (`menunggu` → `selesai`) |
+| `POST` | `/admin/orders/{id}/payments` | Admin | Catat pembayaran (`sebagian` / `lunas`, tolak *overpayment* `422`) |
+| `GET` | `/customer/dashboard` | Pelanggan | Pesanan yang sedang berjalan |
+| `GET` | `/customer/orders` | Pelanggan | Riwayat pesanan milik sendiri |
+| `GET` | `/customer/orders/{id}` | Pelanggan | Detail & *timeline* status (`404` jika bukan miliknya) |
+| `GET, PUT` | `/customer/profile` | Pelanggan | Lihat dan ubah profil sendiri |
